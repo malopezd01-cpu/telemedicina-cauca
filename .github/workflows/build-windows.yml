@@ -7,6 +7,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -37,3 +40,15 @@ jobs:
           name: TelemedicinaCauca-Windows
           path: app/dist/TelemedicinaCauca.exe
           if-no-files-found: error
+
+      - name: Publicar el .exe como descarga directa (Release)
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete programa-windows --yes --cleanup-tag || true
+          gh release create programa-windows app/dist/TelemedicinaCauca.exe \
+            --target "${{ github.sha }}" \
+            --title "TelemedicinaCauca para Windows" \
+            --notes "Programa de escritorio para Windows. Descarga TelemedicinaCauca.exe y ábrelo con doble clic. Si Windows muestra 'Windows protegió tu PC', clic en 'Más información' y luego 'Ejecutar de todas formas'."
